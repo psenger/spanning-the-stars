@@ -4,9 +4,19 @@ This file records notable changes to Spanning the Stars. It follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
 ### Added
 
-- Victory celebrations, held-contract map highlights, tooltips, audio cues, and illustrated in-game and macOS Help. ([#1](https://github.com/psenger/spanning-the-stars/issues/1))
+- Victory announcements and confetti for human and AI winners, including ties. Confetti respects Reduce Motion.
+- Hover highlights for both systems named in a held contract, tooltips for game controls and symbols, and audio cues for clicks and selections.
+- Native macOS Help with an illustrated card and House status reference. macOS Help and the in-game Codex both include a first-game walkthrough with a worked lane example.
+
+### Changed
+
+- The background star chart is more visible through the board.
+
+These changes are covered by [#1](https://github.com/psenger/spanning-the-stars/issues/1).
 
 ## [1.0.0] - 2026-11-26
 
@@ -19,5 +29,6 @@ This file records notable changes to Spanning the Stars. It follows [Keep a Chan
 - Autosave, five named save slots, and optional replay logs for diagnosing game issues.
 - A seeded tournament runner for comparing AI difficulty levels.
 
-[Unreleased]: https://github.com/psenger/spanning-the-stars/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/psenger/spanning-the-stars/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/psenger/spanning-the-stars/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/psenger/spanning-the-stars/releases/tag/v1.0.0
