@@ -39,6 +39,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>CFBundleHelpBookFolder</key><string>SpanningTheStars.help</string>
     <key>CFBundleHelpBookName</key><string>local.spanningthestars.help</string>
     <key>CFBundlePackageType</key><string>APPL</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.board-games</string>
     <key>CFBundleShortVersionString</key><string>1.1.1</string>
     <key>CFBundleVersion</key><string>3</string>
     <key>LSMinimumSystemVersion</key><string>26.0</string>
