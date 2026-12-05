@@ -12,7 +12,7 @@ This file records notable changes to Spanning the Stars. It follows [Keep a Chan
 
 ### Fixed
 
-- Set the macOS app category to Board Games. ([#4](https://github.com/psenger/spanning-the-stars/issues/4))
+- Set the macOS app category to Games. ([#4](https://github.com/psenger/spanning-the-stars/issues/4))
 
 ## [1.1.0] - 2026-11-29
 
