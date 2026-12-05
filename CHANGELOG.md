@@ -4,6 +4,12 @@ This file records notable changes to Spanning the Stars. It follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-05
+
+### Added
+
+- Added a maintainer guide for signing, notarizing, and publishing a macOS disk image on GitHub.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added
@@ -29,6 +35,7 @@ These changes are covered by [#1](https://github.com/psenger/spanning-the-stars/
 - Autosave, five named save slots, and optional replay logs for diagnosing game issues.
 - A seeded tournament runner for comparing AI difficulty levels.
 
-[Unreleased]: https://github.com/psenger/spanning-the-stars/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/psenger/spanning-the-stars/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/psenger/spanning-the-stars/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/psenger/spanning-the-stars/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/psenger/spanning-the-stars/releases/tag/v1.0.0
