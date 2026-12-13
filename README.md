@@ -103,14 +103,12 @@ The package includes:
 scripts/make-icon.sh --readme
 ```
 
-Design notes are in the [design document](docs/superpowers/specs/2026-11-20-spanning-the-stars-design.md).
-
 ---
 
 <div align="center">
 
 **The Concord is watching. Start spanning the stars.**
 
-[Rules](docs/RULES.md) • [Design document](docs/superpowers/specs/2026-11-20-spanning-the-stars-design.md) • [Changelog](CHANGELOG.md)
+[Rules](docs/RULES.md) • [Changelog](CHANGELOG.md)
 
 </div>

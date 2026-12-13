@@ -46,7 +46,7 @@ requirements that differ from the brief, they are unmet.
 | What | Where |
 | --- | --- |
 | The brief | `docs/spanning-the-stars-ai-plan.md` |
-| The implementation plan, with the Decisions log (D1 to D31) at the top and the game's rules as read from the code | `docs/superpowers/plans/2026-11-21-ai-opponents.md` |
+| Game rules | `docs/RULES.md` |
 | Every tournament table and the settings behind it | `docs/ai-results.md` |
 | This handoff | `docs/ai-opponents-handoff.md` |
 | AI source | `Sources/StarsCore/AI/` (9 files, about 1,070 lines) |
@@ -276,11 +276,10 @@ The full log is in the plan. The ones a newcomer is most likely to trip over:
 
 ## 10. To resume, as a person or an agent
 
-1. Read this file, then the Decisions log at the top of `docs/superpowers/plans/2026-11-21-ai-opponents.md`, then
-   `docs/ai-results.md`.
+1. Read this file and `docs/ai-results.md`.
 2. Run `swift test` to confirm a green start (about 2 min 45 s).
 3. Work section 6 from the top. Items 1 to 3 need no code. Item 4 is a review. Item 5 is the only open design
    problem.
 4. Keep the rules that held throughout: bots see only `PlayerView`; no game rule is restated outside
    `Sources/StarsCore/Rules` and `Sources/StarsCore/Engine`; every strength claim comes from a recorded
-   tournament run with its command line and seed; record each decision in the plan's Decisions log.
+   tournament run with its command line and seed.
