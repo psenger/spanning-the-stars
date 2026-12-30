@@ -17,7 +17,7 @@ date_updated: 2026-12-01
 
 # Publish Spanning the Stars for macOS
 
-Use an Apple silicon Mac running macOS 26 or later, Xcode with Swift 6.2 or later, an Apple Developer Program membership, and GitHub CLI (`gh`) with write access to `psenger/spanning-the-stars`. The DMG follows the Apple silicon build described in the [README](README.md#quick-start).
+Use an Apple silicon Mac running macOS 26 or later, Xcode with Swift 6.2 or later, an Apple Developer Program membership, and GitHub CLI (`gh`) with write access to `psenger/spanning-the-stars`. The DMG follows the Apple silicon build described in the [README](../README.md#quick-start).
 
 ## 1. Check your signing identity
 
@@ -41,7 +41,7 @@ xcrun notarytool store-credentials "spanning-notary" \
 
 ## 3. Build and sign the app and DMG
 
-1. In [`scripts/bundle.sh`](scripts/bundle.sh), set `CFBundleShortVersionString` to the release version and increment `CFBundleVersion`. Include the change in the commit you intend to release.
+1. In [`scripts/bundle.sh`](../scripts/bundle.sh), set `CFBundleShortVersionString` to the release version and increment `CFBundleVersion`. Include the change in the commit you intend to release.
 2. From the repository root, check `git status --short` and build from a clean checkout of that commit. Confirm the commit is on GitHub.
 3. Replace `X.Y.Z` with the release version and paste your signing fingerprint into `identity`. Run the following block and keep the same terminal session for the remaining sections.
 
@@ -137,9 +137,9 @@ xcrun stapler staple "$dmg" &&
 
 | Resource | Link |
 | --- | --- |
-| Build requirements | [Spanning the Stars README](README.md#quick-start) |
+| Build requirements | [Spanning the Stars README](../README.md#quick-start) |
 | Distribution signing | [Apple’s notarization requirements](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) |
-| Release history | [Spanning the Stars CHANGELOG](CHANGELOG.md) |
+| Release history | [Spanning the Stars CHANGELOG](../CHANGELOG.md) |
 
 > [!abstract]
 > The release is ready when the versioned DMG is published and the downloaded app opens from Applications.

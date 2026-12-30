@@ -111,7 +111,7 @@ AI coding agents participating in this repository should follow the same workflo
 
 - **Authoritative rules:** [docs/RULES.md](docs/RULES.md) is the source of truth for game rules, mirrored in [Sources/SpanningTheStars/Resources/RULES.md](Sources/SpanningTheStars/Resources/RULES.md). Update both in the same pull request.
 - **AI planning and results:** [docs/spanning-the-stars-ai-plan.md](docs/spanning-the-stars-ai-plan.md) stores the planning brief, [docs/ai-opponents-handoff.md](docs/ai-opponents-handoff.md) captures a dated handoff snapshot, and [docs/ai-results.md](docs/ai-results.md) records reproducible tournament results.
-- **Release runbook:** [how-to-deploy-dmg.md](how-to-deploy-dmg.md) documents building, signing, notarizing, and publishing macOS releases.
+- **Release runbook:** [docs/how-to-deploy-dmg.md](docs/how-to-deploy-dmg.md) documents building, signing, notarizing, and publishing macOS releases.
 - **Committed vs gitignored:** keep source, tests, SVGs, rules, and verified benchmark docs committed. Build outputs (`.build/`, `build/`, `*.app`), `.swiftpm/`, `.superpowers/`, and local agent scratch state (`.claude/`) are gitignored in [.gitignore](.gitignore).
 
 No formal RFC/ADR directory or numbered lifecycle tracker is configured yet; record design decisions in the relevant issue, pull request, or `docs/` note.
@@ -121,7 +121,7 @@ No formal RFC/ADR directory or numbered lifecycle tracker is configured yet; rec
 - `README.md` — player-facing overview, quick start, and architecture summary (do not duplicate in `CONTRIBUTING.md`).
 - `SECURITY.md` — supported versions and private vulnerability reporting policy.
 - `CHANGELOG.md` — release history following Keep a Changelog and Semantic Versioning.
-- `how-to-deploy-dmg.md` — maintainer release runbook for macOS DMG signing, notarization, and publishing.
+- `docs/how-to-deploy-dmg.md` — maintainer release runbook for macOS DMG signing, notarization, and publishing.
 - `docs/RULES.md` — the Concord Codex (gameplay source of truth).
 - `docs/ai-results.md` — reproducible AI benchmark tables.
 - `docs/ai-opponents-handoff.md` — dated AI opponents handoff note.
@@ -179,7 +179,7 @@ Releases follow Semantic Versioning (`vX.Y.Z` tags) and are tracked in [CHANGELO
 
 Built artifacts are Apple silicon macOS disk images (`.dmg`) signed with a Developer ID Application certificate, notarized with Apple (`xcrun notarytool`), stapled, and attached to [GitHub Releases](https://github.com/psenger/spanning-the-stars/releases). Users download the DMG from GitHub Releases, drag **Spanning the Stars** into **Applications**, and launch it.
 
-There is no automated release workflow yet; publishing is a manual maintainer process. Follow the full step-by-step runbook in [how-to-deploy-dmg.md](how-to-deploy-dmg.md).
+There is no automated release workflow yet; publishing is a manual maintainer process. Follow the full step-by-step runbook in [docs/how-to-deploy-dmg.md](docs/how-to-deploy-dmg.md).
 
 ## License and artwork
 
