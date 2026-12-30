@@ -1,6 +1,5 @@
 .build/
 *.app
 .swiftpm/
-.superpowers/
 .claude/
 build/
