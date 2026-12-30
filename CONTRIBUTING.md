@@ -54,7 +54,7 @@ The live GitHub ruleset `default-branch-protection` (active on `main`) enforces:
 - Extra approval is required for unattributed changes.
 - Merge commits, squash merges, and rebase merges are all enabled in both repository settings and the ruleset; recent pull requests use merge commits.
 - Automatic branch deletion on merge (`deleteBranchOnMerge`) is **enabled**, so merged PR branches are deleted automatically.
-- The GitHub Actions `test` status check from [CI](.github/workflows/ci.yml) (running `swift test` and `scripts/ladder.sh`) is **required** before merging into `main`.
+- The GitHub Actions `test` status check from [CI](.github/workflows/ci.yml) (running `swift test`) is **required** before merging into `main`.
 - The repository owner has bypass permission on the ruleset.
 
 ### Commit conventions
@@ -144,10 +144,15 @@ Both test targets use Swift Testing: engine, save, map, fuzz, and AI tests live 
 
 ### Local and CI verification
 
-GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on `macos-26` for every `push` and `pull_request`:
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `swift test` on `macos-26` for pushes to `main` and every `pull_request`:
 
 ```bash
 make test
+```
+
+For AI or engine changes, run the difficulty ladder locally before opening a pull request (it is not run in CI because it builds in release mode and plays hundreds of seeded games):
+
+```bash
 make ladder
 ```
 
