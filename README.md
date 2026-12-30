@@ -1,6 +1,8 @@
-<div align="center">
+<p align="center">
+  <img src="docs/assets/spanning-the-stars-banner.svg" alt="Spanning the Stars: A pass-the-laptop strategy game for macOS" width="100%" />
+</p>
 
-<img src="docs/images/icon-256.png" alt="Spanning the Stars app icon" width="160" height="160">
+<div align="center">
 
 # Spanning the Stars
 
