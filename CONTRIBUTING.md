@@ -175,11 +175,11 @@ Record the command, seed, game count, and outcome for changes that affect bot st
 
 ## Deployment, artifact storage, and distribution
 
-Releases follow Semantic Versioning (`vX.Y.Z` tags) and are tracked in [CHANGELOG.md](CHANGELOG.md). Version numbers are also updated in [scripts/bundle.sh](scripts/bundle.sh) (`CFBundleShortVersionString` and `CFBundleVersion`) before building a release.
+Releases follow Semantic Versioning (`vX.Y.Z` tags), tracked in [VERSION](VERSION) and [CHANGELOG.md](CHANGELOG.md). Use `make release-prepare RELEASE_BUMP=patch|minor|major` (or `RELEASE_VERSION=x.y.z`) to bump [VERSION](VERSION) and cut [CHANGELOG.md](CHANGELOG.md) with compare links.
 
-Built artifacts are Apple silicon macOS disk images (`.dmg`) signed with a Developer ID Application certificate, notarized with Apple (`xcrun notarytool`), stapled, and attached to [GitHub Releases](https://github.com/psenger/spanning-the-stars/releases). Users download the DMG from GitHub Releases, drag **Spanning the Stars** into **Applications**, and launch it.
+Built artifacts are universal (`arm64` + `x86_64`) macOS disk images (`SpanningTheStars-<version>.dmg`) built from a clean `git archive` of `origin/main`, signed with a Developer ID Application certificate (without `--deep`), notarized with Apple (`xcrun notarytool`), stapled, and attached to [GitHub Releases](https://github.com/psenger/spanning-the-stars/releases). Users download the DMG from GitHub Releases, drag **Spanning the Stars** into **Applications**, and launch it.
 
-There is no automated release workflow yet; publishing is a manual maintainer process. Follow the full step-by-step runbook in [docs/how-to-deploy-dmg.md](docs/how-to-deploy-dmg.md).
+Publishing uses the `Makefile` release targets (`make release-prepare`, `make release-dmg`, `make release-draft`, `make release`). There is no automated release workflow yet; follow the full runbook in [docs/how-to-deploy-dmg.md](docs/how-to-deploy-dmg.md).
 
 ## License and artwork
 
