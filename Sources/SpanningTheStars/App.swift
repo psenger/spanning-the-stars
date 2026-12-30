@@ -133,6 +133,7 @@ final class AppModel {
 
 struct RootView: View {
     let model: AppModel
+    var updater: SparkleUpdater? = nil
 
     var body: some View {
         Group {
@@ -165,6 +166,13 @@ struct RootView: View {
             case .load: LoadGameSheet(model: model)
             }
         }
+        .overlay(alignment: .bottom) {
+            if let updater, let update = updater.available {
+                UpdateBanner(updater: updater, update: update)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: updater?.available)
     }
 
     @ViewBuilder private var screens: some View {
@@ -191,8 +199,15 @@ struct RootView: View {
 /// write to the same autosave.
 private struct GameCommands: Commands {
     let model: AppModel
+    let updater: SparkleUpdater
 
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates\u{2026}") {
+                updater.checkForUpdates()
+            }
+            .disabled(!updater.canCheckForUpdates)
+        }
         CommandGroup(replacing: .newItem) {
             Button("New Charter") {
                 InteractionSound.activate.play()
@@ -220,9 +235,10 @@ private struct GameCommands: Commands {
 struct SpanningTheStarsApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @State private var model = AppModel()
+    @State private var updater = SparkleUpdater()
 
     var body: some Scene {
-        WindowGroup("Spanning the Stars") { RootView(model: model) }
+        WindowGroup("Spanning the Stars") { RootView(model: model, updater: updater) }
             .defaultWindowPlacement { _, context in
                 // The placement size is the whole window, title bar included: 1512x900 of content
                 // plus the title bar, but never larger than the screen's visible area.
@@ -232,8 +248,8 @@ struct SpanningTheStarsApp: App {
                 return WindowPlacement(size: size)
             }
             .windowResizability(.contentMinSize)
-            .commands { GameCommands(model: model) }
-        Settings { SettingsView() }
+            .commands { GameCommands(model: model, updater: updater) }
+        Settings { SettingsView(updater: updater) }
     }
 }
 
