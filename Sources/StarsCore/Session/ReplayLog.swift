@@ -45,7 +45,7 @@ public final class ReplayLog {
         var result: String?
     }
 
-    private static let logger = Logger(subsystem: "local.spanningthestars", category: "game")
+    private static let logger = Logger(subsystem: "dev.psenger.SpanningTheStars", category: "game")
 
     private let directory: URL
     private let now: () -> Date

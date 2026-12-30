@@ -5,12 +5,15 @@ import Foundation
 @main
 struct BuildHelp {
     private static let title = "Spanning the Stars Help"
-    private static let identifier = "local.spanningthestars.help"
+    private static var identifier = "dev.psenger.SpanningTheStars.help"
 
     @MainActor
     static func main() throws {
         let source = URL(filePath: CommandLine.arguments[1], directoryHint: .isDirectory)
         let book = URL(filePath: CommandLine.arguments[2], directoryHint: .isDirectory)
+        if CommandLine.arguments.count > 3 && !CommandLine.arguments[3].isEmpty {
+            identifier = CommandLine.arguments[3]
+        }
         let contents = book.appending(path: "Contents")
         let resources = contents.appending(path: "Resources")
         let english = resources.appending(path: "en.lproj")
