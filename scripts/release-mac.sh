@@ -15,6 +15,7 @@ esac
 repo=${GITHUB_REPO:-psenger/spanning-the-stars}
 ref=${RELEASE_REF:-origin/main}
 bundle_id=${BUNDLE_ID:-dev.psenger.SpanningTheStars}
+sparkle_account=${SPARKLE_KEYCHAIN_ACCOUNT:-spanning-the-stars}
 app_name="Spanning the Stars"
 exec_name="SpanningTheStars"
 root=$(git rev-parse --show-toplevel)
@@ -31,11 +32,15 @@ fi
 
 version=$(git show "$commit:VERSION" | tr -d '[:space:]')
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Invalid VERSION at $commit."
+build_number=$(git rev-list --count "$commit")
 
 tag=v$version
 asset=SpanningTheStars-$version.dmg
+appcast_name=appcast.xml
 release_dir="$root/build/distribution/$tag/$commit"
 dmg="$release_dir/$asset"
+appcast="$release_dir/$appcast_name"
+notes_file="$release_dir/SpanningTheStars-$version.md"
 receipt="$release_dir/notary-submission.plist"
 profile=(--keychain-profile "${NOTARY_PROFILE:-spanning-notary}")
 if [[ -n ${NOTARY_KEYCHAIN:-} ]]; then
@@ -62,11 +67,13 @@ verify_dmg() {
 }
 
 download_asset() {
-  local output=$1
-  gh release download "$tag" --repo "$repo" --pattern "$asset" --output "$output"
-  verify_dmg "$output"
-  if [[ -f $dmg ]]; then
-    cmp -s "$dmg" "$output" || die "GitHub's $asset differs from the local release artifact."
+  local name=$1 output=$2 local_file=$3
+  gh release download "$tag" --repo "$repo" --pattern "$name" --output "$output"
+  if [[ $name == "$asset" ]]; then
+    verify_dmg "$output"
+  fi
+  if [[ -f $local_file ]]; then
+    cmp -s "$local_file" "$output" || die "GitHub's $name differs from the local release artifact."
   fi
 }
 
@@ -80,13 +87,32 @@ check_remote_release() {
     IFS=$'\t' read -r draft target url <<< "$existing"
     if [[ $draft == false ]]; then
       [[ $current_tag_commit == "$commit" ]] || die "The published release tag does not resolve to $commit."
-      download_asset "$scratch/published.dmg"
+      download_asset "$asset" "$scratch/published.dmg" "$dmg"
+      download_asset "$appcast_name" "$scratch/published-appcast.xml" "$appcast"
       printf '%s is already published and verified.\n%s\n' "$tag" "$url"
       exit 0
     fi
     [[ $target == "$commit" || $current_tag_commit == "$commit" ]] || \
       die "The $tag draft targets $target. To resume it, use RELEASE_REF=$target."
   fi
+}
+
+sign_app_inside_out() {
+  local app=$1 identity=$2
+  local sparkle="$app/Contents/Frameworks/Sparkle.framework"
+  if [[ -d "$sparkle" ]]; then
+    while IFS= read -r -d '' x; do
+      codesign --force --options runtime --timestamp --sign "$identity" "$x"
+    done < <(find "$sparkle" -name "*.xpc" -print0)
+    while IFS= read -r -d '' x; do
+      codesign --force --options runtime --timestamp --sign "$identity" "$x"
+    done < <(find "$sparkle" -name "Updater.app" -print0)
+    while IFS= read -r -d '' x; do
+      codesign --force --options runtime --timestamp --sign "$identity" "$x"
+    done < <(find "$sparkle" -name "Autoupdate" -type f -print0)
+    codesign --force --options runtime --timestamp --sign "$identity" "$sparkle"
+  fi
+  codesign --force --options runtime --timestamp --sign "$identity" "$app"
 }
 
 mkdir -p "$release_dir"
@@ -109,6 +135,12 @@ if [[ $action != dmg ]]; then
   check_remote_release
 fi
 
+sparkle_bin="$root/.build/artifacts/sparkle/Sparkle/bin"
+if [[ ! -x "$sparkle_bin/generate_appcast" ]]; then
+  swift package resolve
+fi
+[[ -x "$sparkle_bin/generate_appcast" ]] || die 'Sparkle generate_appcast binary not found.'
+
 if [[ ! -f $dmg ]]; then
   if ! xcrun notarytool history "${profile[@]}" --output-format plist >/dev/null; then
     die 'Set up the Apple notarization profile first. See docs/how-to-deploy-dmg.md.'
@@ -126,6 +158,7 @@ if [[ ! -f $dmg ]]; then
   (
     cd "$source_dir"
     APP_VERSION="$version" \
+    BUILD_NUMBER="$build_number" \
     BUNDLE_ID="$bundle_id" \
     UNIVERSAL=1 \
     SKIP_SIGNING=1 \
@@ -135,18 +168,14 @@ if [[ ! -f $dmg ]]; then
   app="$package_dir/$app_name.app"
   plist="$app/Contents/Info.plist"
   [[ $(plutil -extract CFBundleShortVersionString raw "$plist") == "$version" ]] || die 'Built app version does not match VERSION.'
+  [[ $(plutil -extract CFBundleVersion raw "$plist") == "$build_number" ]] || die 'Built app CFBundleVersion does not match commit count.'
   [[ $(plutil -extract CFBundleIdentifier raw "$plist") == "$bundle_id" ]] || die 'Built app has an unexpected bundle ID.'
   [[ $(plutil -extract CFBundleDisplayName raw "$plist") == "$app_name" ]] || die 'Built app display name does not match expected app name.'
   [[ -f "$app/Contents/PkgInfo" ]] || die 'Built app is missing Contents/PkgInfo.'
+  [[ -d "$app/Contents/Frameworks/Sparkle.framework" ]] || die 'Built app is missing embedded Sparkle.framework.'
   lipo "$app/Contents/MacOS/$exec_name" -verify_arch arm64
   lipo "$app/Contents/MacOS/$exec_name" -verify_arch x86_64
-  if [[ -d "$app/Contents/Frameworks" ]]; then
-    find "$app/Contents/Frameworks" -depth \( -name "*.framework" -o -name "*.dylib" -o -name "*.xpc" -o -name "*.app" \) -print0 | \
-      while IFS= read -r -d '' nested; do
-        codesign --force --options runtime --timestamp --sign "$identity" "$nested"
-      done
-  fi
-  codesign --force --options runtime --timestamp --sign "$identity" "$app"
+  sign_app_inside_out "$app" "$identity"
   codesign --verify --deep --strict --verbose=2 "$app"
   ln -s /Applications "$package_dir/Applications"
   hdiutil create -volname "$app_name" -srcfolder "$package_dir" -ov -format UDZO "$scratch/$asset"
@@ -175,42 +204,88 @@ if ! xcrun stapler validate "$dmg" >/dev/null 2>&1; then
   xcrun stapler staple "$dmg"
 fi
 verify_dmg "$dmg"
-printf 'Verified DMG from %s\n' "$commit"
-shasum -a 256 "$dmg"
-if [[ $action == dmg ]]; then exit 0; fi
 
-notes="$scratch/notes.md"
-notes_option=(--generate-notes)
+# Extract release notes next to the DMG for generate_appcast --embed-release-notes.
 if git cat-file -e "$commit:CHANGELOG.md" 2>/dev/null; then
   git show "$commit:CHANGELOG.md" | awk -v heading="## [$version]" '
     index($0, heading) == 1 { active = 1; next }
     active && /^## / { exit }
     active { print }
-  ' > "$notes"
-  grep -q '[^[:space:]]' "$notes" || die "Add a [$version] section with release notes to CHANGELOG.md."
-  notes_option=(--notes-file "$notes")
+  ' > "$notes_file"
+  grep -q '[^[:space:]]' "$notes_file" || die "Add a [$version] section with release notes to CHANGELOG.md."
+fi
+
+# Generate and sign appcast.xml after notarization/stapling so EdDSA covers final DMG bytes.
+appcast_dir="$scratch/appcast"
+mkdir -p "$appcast_dir"
+cp "$dmg" "$appcast_dir/$asset"
+if [[ -s $notes_file ]]; then
+  cp "$notes_file" "$appcast_dir/SpanningTheStars-$version.md"
+fi
+key_args=(--account "$sparkle_account")
+if [[ -n ${SPARKLE_ED_PRIVATE_KEY_FILE:-} ]]; then
+  key_args=(--ed-key-file "$SPARKLE_ED_PRIVATE_KEY_FILE")
+elif [[ -n ${SPARKLE_ED_PRIVATE_KEY:-} ]]; then
+  key_file="$scratch/sparkle_ed_private"
+  printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$key_file"
+  chmod 600 "$key_file"
+  key_args=(--ed-key-file "$key_file")
+fi
+"$sparkle_bin/generate_appcast" \
+  "${key_args[@]}" \
+  --download-url-prefix "https://github.com/$repo/releases/download/$tag/" \
+  --link "https://github.com/$repo/releases/tag/$tag" \
+  --full-release-notes-url "https://github.com/$repo/blob/$tag/CHANGELOG.md" \
+  --embed-release-notes \
+  "$appcast_dir"
+
+generated_appcast="$appcast_dir/$appcast_name"
+[[ -f $generated_appcast ]] || die 'generate_appcast did not produce appcast.xml.'
+escaped_version=${version//./\\.}
+for pattern in \
+  'sparkle:edSignature="[^"]' \
+  "<sparkle:shortVersionString>${escaped_version}</sparkle:shortVersionString>" \
+  "/releases/download/v${escaped_version}/SpanningTheStars-${escaped_version}\.dmg\""; do
+  grep -qE "$pattern" "$generated_appcast" || die "appcast.xml missing expected pattern: $pattern"
+done
+mv "$generated_appcast" "$appcast"
+
+printf 'Verified DMG and appcast.xml from %s\n' "$commit"
+shasum -a 256 "$dmg" "$appcast"
+if [[ $action == dmg ]]; then exit 0; fi
+
+notes_option=(--generate-notes)
+if [[ -s $notes_file ]]; then
+  notes_option=(--notes-file "$notes_file")
 fi
 
 check_remote_release
 if [[ -z $existing ]]; then
   gh release create "$tag" --repo "$repo" --target "$commit" --title "$app_name $version" --draft "${notes_option[@]}"
-elif [[ -s $notes ]]; then
-  gh release edit "$tag" --repo "$repo" --notes-file "$notes"
+elif [[ -s $notes_file ]]; then
+  gh release edit "$tag" --repo "$repo" --notes-file "$notes_file"
 fi
 
-uploaded=$(gh release view "$tag" --repo "$repo" --json assets \
-  --jq ".assets[] | select(.name == \"$asset\") | .name")
-if [[ -z $uploaded ]]; then
-  gh release upload "$tag" "$dmg" --repo "$repo"
-fi
-download_asset "$scratch/draft.dmg"
+for pair in "$asset:$dmg" "$appcast_name:$appcast"; do
+  name="${pair%%:*}"
+  local_file="${pair#*:}"
+  uploaded=$(gh release view "$tag" --repo "$repo" --json assets \
+    --jq ".assets[] | select(.name == \"$name\") | .name")
+  if [[ -z $uploaded ]]; then
+    gh release upload "$tag" "$local_file" --repo "$repo"
+  fi
+done
+download_asset "$asset" "$scratch/draft.dmg" "$dmg"
+download_asset "$appcast_name" "$scratch/draft-appcast.xml" "$appcast"
+
 if [[ $action == publish ]]; then
   check_remote_release
   [[ -n $existing ]] || die "$tag no longer has a GitHub draft."
-  gh release edit "$tag" --repo "$repo" --target "$commit" --draft=false
+  gh release edit "$tag" --repo "$repo" --target "$commit" --latest --draft=false
   [[ $(remote_tag_commit) == "$commit" ]] || die "GitHub has not resolved $tag to $commit."
   published=$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)
   [[ $published == false ]] || die "$tag is still a draft."
-  download_asset "$scratch/published.dmg"
+  download_asset "$asset" "$scratch/published.dmg" "$dmg"
+  download_asset "$appcast_name" "$scratch/published-appcast.xml" "$appcast"
 fi
 gh release view "$tag" --repo "$repo" --json url --jq .url
