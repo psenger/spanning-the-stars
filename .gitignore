@@ -3,4 +3,5 @@
 .swiftpm/
 .superpowers/
 .claude/
+.agents/
 build/

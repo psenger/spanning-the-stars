@@ -2,7 +2,7 @@
 
 Thanks for your interest. Bug reports, rules corrections, interface improvements, and new features are welcome. This guide applies to both human contributors and AI coding agents.
 
-Before starting, review [README.md](README.md) for the project overview, [SECURITY.md](SECURITY.md) for vulnerability reporting, and [CHANGELOG.md](CHANGELOG.md) for recent changes. Contributions are licensed under the [MIT License](LICENSE). This repository does not currently have a `CODE_OF_CONDUCT.md` or `AGENTS.md`.
+Before starting, review [README.md](README.md) for the project overview, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations, [SECURITY.md](SECURITY.md) for vulnerability reporting, and [CHANGELOG.md](CHANGELOG.md) for recent changes. Contributions are licensed under the [MIT License](LICENSE). This repository does not currently have an `AGENTS.md`.
 
 ## Raising issues and logging bugs
 
@@ -98,7 +98,7 @@ Keep each pull request focused on one change. Describe what changed, why, and ho
 
 ## Agentic SDLC
 
-This repository does not currently contain an `AGENTS.md`, `CLAUDE.md`, or `.agent-os/` configuration. Local agent state under `.claude/` and `.superpowers/` is gitignored (see [.gitignore](.gitignore)).
+This repository does not currently contain an `AGENTS.md`, `CLAUDE.md`, or `.agent-os/` configuration. Local agent state under `.claude/`, `.agents/`, and `.superpowers/` is gitignored (see [.gitignore](.gitignore)).
 
 AI coding agents participating in this repository should follow the same workflow and constraints as human contributors:
 
@@ -112,13 +112,14 @@ AI coding agents participating in this repository should follow the same workflo
 - **Authoritative rules:** [docs/RULES.md](docs/RULES.md) is the source of truth for game rules, mirrored in [Sources/SpanningTheStars/Resources/RULES.md](Sources/SpanningTheStars/Resources/RULES.md). Update both in the same pull request.
 - **AI planning and results:** [docs/spanning-the-stars-ai-plan.md](docs/spanning-the-stars-ai-plan.md) stores the planning brief, [docs/ai-opponents-handoff.md](docs/ai-opponents-handoff.md) captures a dated handoff snapshot, and [docs/ai-results.md](docs/ai-results.md) records reproducible tournament results.
 - **Release runbook:** [docs/how-to-deploy-dmg.md](docs/how-to-deploy-dmg.md) documents building, signing, notarizing, and publishing macOS releases.
-- **Committed vs gitignored:** keep source, tests, SVGs, rules, and verified benchmark docs committed. Build outputs (`.build/`, `build/`, `*.app`), `.swiftpm/`, `.superpowers/`, and local agent scratch state (`.claude/`) are gitignored in [.gitignore](.gitignore).
+- **Committed vs gitignored:** keep source, tests, SVGs, rules, and verified benchmark docs committed. Build outputs (`.build/`, `build/`, `*.app`), `.swiftpm/`, `.superpowers/`, and local agent scratch state (`.claude/`, `.agents/`) are gitignored in [.gitignore](.gitignore).
 
 No formal RFC/ADR directory or numbered lifecycle tracker is configured yet; record design decisions in the relevant issue, pull request, or `docs/` note.
 
 ## Documentation layout and naming conventions
 
 - `README.md` — player-facing overview, quick start, and architecture summary (do not duplicate in `CONTRIBUTING.md`).
+- `CODE_OF_CONDUCT.md` — Contributor Covenant 2.1 community standards.
 - `SECURITY.md` — supported versions and private vulnerability reporting policy.
 - `CHANGELOG.md` — release history following Keep a Changelog and Semantic Versioning.
 - `docs/how-to-deploy-dmg.md` — maintainer release runbook for macOS DMG signing, notarization, and publishing.
